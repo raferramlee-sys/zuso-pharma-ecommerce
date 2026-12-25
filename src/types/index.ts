@@ -1,13 +1,16 @@
+import type { BrandKey } from '../lib/brands'
+
 export interface Product {
   id: string
   slug: string
-  brand: 'atheryx' | 'elysion'
+  brand: BrandKey
   name: string
   peptide: string
   dosage_mg: number
-  doses_per_pen: number
+  /** Null when not confirmed; the shop hides it */
+  doses_per_pen: number | null
   per_dose_mg: number
-  volume_ml: string
+  volume_ml: string | null
   price_myr: number
   /** Pre-discount price shown struck through when higher than price_myr */
   original_price_myr?: number | null
@@ -32,6 +35,7 @@ export interface CartItem {
   name: string
   peptide: string
   dosage_mg: number
+  fda_approved?: boolean
   price_myr: number
   original_price_myr?: number | null
   quantity: number

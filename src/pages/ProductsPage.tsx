@@ -1,3 +1,4 @@
+import { getBrand } from '../lib/brands'
 import { Helmet } from 'react-helmet-async'
 import { useSearchParams, Link } from 'react-router-dom'
 import ProductCard from '../components/product/ProductCard'
@@ -18,9 +19,13 @@ export default function ProductsPage() {
     ? 'ATHERYX™ Retatrutide Injections Malaysia — FDA Approved Weight Loss Pens'
     : brandFilter === 'elysion'
     ? 'ELYSION™ Tirzepatide Injections Malaysia — FDA Approved Weight Loss Pens'
+    : brandFilter === 'semaryx'
+    ? 'SEMARYX™ Semaglutide Injections Malaysia'
     : 'Weight Loss Peptides Malaysia — ATHERYX & ELYSION Pens | FDA Approved'
 
-  const pageDesc = brandFilter
+  const pageDesc = brandFilter === 'semaryx'
+    ? 'Browse SEMARYX semaglutide pens in Malaysia. Rx only.'
+    : brandFilter
     ? `Browse legit ${brandFilter === 'atheryx' ? 'Retatrutide' : 'Tirzepatide'} injections in Malaysia. Precision multi-dose pens, FDA approved. Rx only.`
     : 'Browse legit Retatrutide & Tirzepatide injections in Malaysia. ATHERYX & ELYSION precision multi-dose pens. FDA approved, Rx only. Free shipping available.'
 
@@ -53,7 +58,7 @@ export default function ProductsPage() {
             position: i + 1,
             item: {
               '@type': 'Product',
-              name: `${p.brand === 'atheryx' ? 'ATHERYX™' : 'ELYSION™'} ${p.peptide} ${p.dosage_mg}mg`,
+              name: `${getBrand(p.brand).label}™ ${p.peptide} ${p.dosage_mg}mg`,
               url: `https://pharma.zuso-boltz-agentic.app/product/${p.slug}`,
             },
           })),
@@ -64,17 +69,15 @@ export default function ProductsPage() {
         {/* Header */}
         <div className="mb-10">
           <h1 className="text-3xl font-bold text-white">
-            {brandFilter === 'atheryx' ? (
-              <span className="text-brand-atheryx">ATHERYX™</span>
-            ) : brandFilter === 'elysion' ? (
-              <span className="text-brand-elysion">ELYSION™</span>
+            {brandFilter ? (
+              <span className={getBrand(brandFilter).textClass}>{getBrand(brandFilter).label}™</span>
             ) : (
               'All Products'
             )}
           </h1>
           <p className="mt-2 text-pharma-400 text-sm">
             {brandFilter
-              ? `${brandFilter === 'atheryx' ? 'Retatrutide' : 'Tirzepatide'} peptide therapy — precision multi-dose pens`
+              ? `${getBrand(brandFilter).generic} peptide therapy — ${brandFilter === 'semaryx' ? 'prefilled pens' : 'precision multi-dose pens'}`
               : 'Advanced peptide therapies in precision multi-dose pens'
             }
           </p>
@@ -86,6 +89,7 @@ export default function ProductsPage() {
             <a href="/products" className="px-4 py-2 text-sm font-medium rounded-btn bg-accent-500 text-white">All</a>
             <a href="/products?brand=atheryx" className="px-4 py-2 text-sm font-medium rounded-btn border border-pharma-600 text-pharma-300 hover:text-white hover:border-pharma-400 transition-colors">ATHERYX™</a>
             <a href="/products?brand=elysion" className="px-4 py-2 text-sm font-medium rounded-btn border border-pharma-600 text-pharma-300 hover:text-white hover:border-pharma-400 transition-colors">ELYSION™</a>
+            <a href="/products?brand=semaryx" className="px-4 py-2 text-sm font-medium rounded-btn border border-pharma-600 text-pharma-300 hover:text-white hover:border-pharma-400 transition-colors">SEMARYX™</a>
           </div>
         )}
 

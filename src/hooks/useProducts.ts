@@ -1,15 +1,16 @@
+import { compareBrands } from '../lib/brands'
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import type { Product } from '../types'
 
 /**
- * Custom sort: ATHERYX first, then ELYSION.
+ * Custom sort: ATHERYX first, then ELYSION, then SEMARYX.
  * Within each brand: regular pens first (by ascending dosage), then ezipens (by ascending dosage).
  */
 function sortProducts(products: Product[]): Product[] {
   return [...products].sort((a, b) => {
-    // Brand priority: atheryx first
-    if (a.brand !== b.brand) return a.brand === 'atheryx' ? -1 : 1
+    // Brand priority
+    if (a.brand !== b.brand) return compareBrands(a.brand, b.brand)
     // Within same brand: regular pens before ezipens
     if (!!a.is_ezipen !== !!b.is_ezipen) return a.is_ezipen ? 1 : -1
     // Then by dosage ascending

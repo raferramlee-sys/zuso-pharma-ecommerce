@@ -1,3 +1,4 @@
+import { compareBrands, getBrand } from '../lib/brands'
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import type { Seller, PharmaOrder, OrderStatus, CartItem, Product, BulkOrderItem, BulkOrder, BulkOrderStatus } from '../types'
@@ -85,7 +86,7 @@ export default function SellerDashboardPage() {
         .eq('active', true)
       if (!cancelled) {
         const sorted = [...(data || [])].sort((a: Product, b: Product) => {
-          if (a.brand !== b.brand) return a.brand === 'atheryx' ? -1 : 1
+          if (a.brand !== b.brand) return compareBrands(a.brand, b.brand)
           return (a.dosage_mg || 0) - (b.dosage_mg || 0)
         })
         setProducts(sorted)
@@ -454,14 +455,12 @@ export default function SellerDashboardPage() {
                     <div className="flex items-start justify-between mb-2">
                       <div>
                         <span className={`text-xs font-bold tracking-wider uppercase px-1.5 py-0.5 rounded ${
-                          product.brand === 'atheryx'
-                            ? 'text-purple-300 bg-purple-500/15'
-                            : 'text-blue-300 bg-blue-500/15'
+                          getBrand(product.brand).badgeClass
                         }`}>
-                          {product.brand === 'atheryx' ? 'ATHERYX' : 'ELYSION'}
+                          {getBrand(product.brand).label}
                         </span>
                         <p className="text-sm text-white font-medium mt-1">{product.peptide}</p>
-                        <p className="text-xs text-pharma-400">{product.dosage_mg}mg — {product.volume_ml}</p>
+                        <p className="text-xs text-pharma-400">{product.dosage_mg}mg{product.volume_ml ? ` — ${product.volume_ml}` : ''}</p>
                       </div>
                     </div>
 
@@ -513,7 +512,7 @@ export default function SellerDashboardPage() {
                   return (
                     <div key={pid} className="flex items-center justify-between text-sm">
                       <span className="text-pharma-300">
-                        {p.brand === 'atheryx' ? 'ATHERYX' : 'ELYSION'} {p.peptide} {p.dosage_mg}mg × {qty}
+                        {getBrand(p.brand).label} {p.peptide} {p.dosage_mg}mg × {qty}
                       </span>
                       <span className="text-white font-mono">RM {(cost * qty).toLocaleString()}</span>
                     </div>
@@ -579,7 +578,7 @@ export default function SellerDashboardPage() {
             <div className="space-y-4">
               {bulkOrders.map((bo) => {
                 const items = (bo.items || []) as BulkOrderItem[]
-                const itemSummary = items.map(i => `${i.brand === 'atheryx' ? 'ATH' : 'ELY'} ${i.dosage_mg}mg ×${i.quantity}`).join(', ')
+                const itemSummary = items.map(i => `${getBrand(i.brand).short} ${i.dosage_mg}mg ×${i.quantity}`).join(', ')
                 const isUploading = uploadingReceiptId === bo.id
 
                 return (

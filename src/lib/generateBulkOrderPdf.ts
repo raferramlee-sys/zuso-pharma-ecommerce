@@ -1,3 +1,4 @@
+import { getBrand } from './brands';
 import type { BulkOrder, BulkOrderItem } from '../types';
 
 // Light theme — zuso-ledger style: "Green and White Simple Modern"
@@ -116,7 +117,7 @@ export async function generateBulkOrderPdf(
 
   const tableBody = items.map((it, i) => [
     String(i + 1),
-    `${it.brand === 'atheryx' ? 'ATHERYX' : 'ELYSION'} ${it.peptide}`,
+    `${getBrand(it.brand).label} ${it.peptide}`,
     `${it.dosage_mg}mg`,
     String(it.quantity),
     money(it.unit_retail_myr),
