@@ -37,6 +37,8 @@ export async function generateBulkOrderPdf(
   const pageHeight = doc.internal.pageSize.getHeight();
   const right = pageWidth - 14;
   const items = (order.items || []) as BulkOrderItem[];
+  // SEMARYX has no confirmed FDA / MAL registration, so its invoice must not claim any.
+  const claims = items.some((it) => it.brand === 'semaryx') ? 'Rx Only' : 'FDA Approved · MAL Regulated · Sterile A — Rx Only';
 
   // Helper: filled rounded rect
   function filledRect(x: number, y: number, w: number, h: number, color: readonly number[], radius = 0) {
@@ -61,7 +63,7 @@ export async function generateBulkOrderPdf(
   doc.setFontSize(8);
   doc.setFont('helvetica', 'normal');
   doc.text('by Leverage Medical Sdn. Bhd.', 38, 22);
-  doc.text('FDA Approved · MAL Regulated · Sterile A — Rx Only', 38, 26);
+  doc.text(claims, 38, 26);
 
   // INVOICE title
   doc.setFontSize(22);
@@ -240,7 +242,7 @@ export async function generateBulkOrderPdf(
 
   doc.setFontSize(7);
   doc.setFont('helvetica', 'normal');
-  doc.text('ZUSO Pharma — FDA Approved · MAL Regulated · Sterile A — Rx Only', 14, pageHeight - FOOTER_H + 15);
+  doc.text(`ZUSO Pharma — ${claims}`, 14, pageHeight - FOOTER_H + 15);
 
   // Output
   const dataUri = doc.output('datauristring');
