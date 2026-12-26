@@ -1,3 +1,4 @@
+import { getBrand } from '../lib/brands'
 import { useState, useEffect } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { useParams, Link } from 'react-router-dom'
@@ -50,9 +51,9 @@ export default function ProductDetailPage() {
   }
 
   const isAtheryx = product.brand === 'atheryx'
-  const brandColor = isAtheryx ? 'text-brand-atheryx' : 'text-brand-elysion'
-  const bgGlow = isAtheryx ? 'bg-brand-atheryx/10' : 'bg-brand-elysion/10'
-  const brandName = isAtheryx ? 'ATHERYX' : 'ELYSION'
+  const isSemaryx = product.brand === 'semaryx'
+  const { textClass: brandColor, label: brandName, ogImage } = getBrand(product.brand)
+  const bgGlow = isAtheryx ? 'bg-brand-atheryx/10' : isSemaryx ? 'bg-brand-semaryx/10' : 'bg-brand-elysion/10'
 
   const canonicalUrl = `https://pharma.zuso-boltz-agentic.app/product/${product.slug}`
   const pageTitle = `${brandName}™ ${product.peptide} ${product.dosage_mg}mg Malaysia — RM ${product.price_myr.toLocaleString()}`
@@ -64,7 +65,7 @@ export default function ProductDetailPage() {
     '@type': 'Product',
     name: `${brandName}™ ${product.peptide} ${product.dosage_mg}mg`,
     description: product.description,
-    sku: product.lot,
+    sku: product.lot || product.slug,
     brand: {
       '@type': 'Brand',
       name: `${brandName}™`,
@@ -96,14 +97,14 @@ export default function ProductDetailPage() {
         <meta property="og:type" content="product" />
         <meta property="product:price:amount" content={product.price_myr.toString()} />
         <meta property="product:price:currency" content="MYR" />
-        <meta property="og:image" content={isAtheryx ? 'https://pharma.zuso-boltz-agentic.app/atheryx-packaging.jpg' : 'https://pharma.zuso-boltz-agentic.app/elysion-packaging.jpg'} />
+        <meta property="og:image" content={ogImage} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@zusopharma" />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={descriptionExcerpt} />
-        <meta name="twitter:image" content={isAtheryx ? 'https://pharma.zuso-boltz-agentic.app/atheryx-packaging.jpg' : 'https://pharma.zuso-boltz-agentic.app/elysion-packaging.jpg'} />
+        <meta name="twitter:image" content={ogImage} />
         <meta property="og:locale" content="en_MY" />
         <link rel="alternate" hreflang="en-MY" href={canonicalUrl} />
         <link rel="alternate" hreflang="x-default" href={canonicalUrl} />
@@ -131,7 +132,7 @@ export default function ProductDetailPage() {
               <div className={`aspect-square rounded-card ${bgGlow} border border-pharma-700/50 flex items-center justify-center overflow-hidden`}>
                 <div className="text-center p-10">
                   <div className={`text-8xl font-black ${brandColor} opacity-30 mb-4`}>
-                    {isAtheryx ? 'A' : 'E'}
+                    {brandName[0]}
                   </div>
                   <p className="text-pharma-400 text-sm">Product Image</p>
                 </div>
@@ -146,9 +147,11 @@ export default function ProductDetailPage() {
               <span className={`text-xs font-bold tracking-widest uppercase ${brandColor}`}>
                 {brandName}™
               </span>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded border border-accent-600/30 text-accent-400 bg-accent-600/10">
-                FDA APPROVED
-              </span>
+              {product.fda_approved && (
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded border border-accent-600/30 text-accent-400 bg-accent-600/10">
+                  FDA APPROVED
+                </span>
+              )}
             </div>
 
             <h1 className="text-3xl font-black text-white">{product.peptide}</h1>
@@ -157,11 +160,11 @@ export default function ProductDetailPage() {
             {/* Dosage */}
             <div className="flex items-baseline gap-3 mt-6">
               <span className="text-5xl font-black text-white">{product.dosage_mg}mg</span>
-              <span className="text-sm text-pharma-400">({product.per_dose_mg}mg × {product.doses_per_pen} doses)</span>
+              <span className="text-sm text-pharma-400">{product.doses_per_pen ? `(${product.per_dose_mg}mg × ${product.doses_per_pen} doses)` : 'per dose'}</span>
             </div>
 
             <div className="inline-block text-xs font-medium px-3 py-1 rounded border border-pharma-600 text-pharma-300 mt-3">
-              {product.volume_ml} | Multi-dose Pen
+              {[product.volume_ml, isSemaryx ? 'Ezipen' : 'Multi-dose Pen'].filter(Boolean).join(' | ')}
             </div>
 
             {/* Ezipen display name */}
@@ -190,8 +193,8 @@ export default function ProductDetailPage() {
                 ['LOT', product.lot],
                 ['EXP', product.exp],
                 ['MAL', product.mal_number],
-                ['SN', product.lot + '00001'],
-              ].map(([label, value]) => (
+                ['SN', product.lot && product.lot + '00001'],
+              ].filter(([, value]) => value).map(([label, value]) => (
                 <div key={label} className="p-3 rounded bg-pharma-850/50 border border-pharma-700/50">
                   <p className="text-[10px] text-pharma-500">{label}</p>
                   <p className="text-sm font-medium text-white">{value}</p>
@@ -225,7 +228,7 @@ export default function ProductDetailPage() {
                 {isActive && discountPct > 0 && !isSellerDiscountEligible(product) && (
                   <p className="text-xs text-pharma-400 mt-1">Already discounted — seller code not applicable</p>
                 )}
-                <p className="text-xs text-pharma-500 mt-1">Sterile A · Rx Only</p>
+                <p className="text-xs text-pharma-500 mt-1">{isSemaryx ? 'Rx Only' : 'Sterile A · Rx Only'}</p>
               </div>
               <button
                 onClick={() => addItem(product)}

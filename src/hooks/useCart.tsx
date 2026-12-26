@@ -48,6 +48,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         productId: product.id,
         slug: product.slug,
         brand: product.brand,
+        fda_approved: product.fda_approved,
         name: product.name,
         peptide: product.peptide,
         dosage_mg: product.dosage_mg,

@@ -1,3 +1,4 @@
+import { getBrand } from '../../lib/brands'
 import { Link } from 'react-router-dom'
 import { useCart } from '../../hooks/useCart'
 import { useSellerDiscount, getDiscountedPrice, getListPriceDiscountPct, isSellerDiscountEligible } from '../../hooks/useSellerDiscount'
@@ -43,6 +44,8 @@ export default function ProductCard({ product }: { product: Product }) {
   const { addItem, addedProductId } = useCart()
   const { discountPct, isActive } = useSellerDiscount()
   const isAtheryx = product.brand === 'atheryx'
+  const isSemaryx = product.brand === 'semaryx'
+  const brand = getBrand(product.brand)
   const justAdded = addedProductId === product.id
 
   // ─── ATHERYX variant — promo-matched layout ───
@@ -147,30 +150,34 @@ export default function ProductCard({ product }: { product: Product }) {
     )
   }
 
-  // ─── ELYSION variant — promo-matched layout ───
+  // ─── ELYSION / SEMARYX variant — promo-matched layout ───
   return (
     <div className="group relative elysion-card rounded-card overflow-hidden transition-all duration-300">
       <div className="p-6">
         {/* Header: ELYSION™ + FDA badge */}
         <div className="flex items-start justify-between mb-3">
           <div>
-            <span className="text-lg font-black text-brand-elysion tracking-tight">ELYSION™</span>
+            <span className={`text-lg font-black tracking-tight ${brand.textClass}`}>{brand.label}™</span>
             {product.is_ezipen && product.display_name ? (
               <p className="text-xs font-semibold text-white mt-0.5">{product.display_name}</p>
             ) : (
               <p className="text-xs font-semibold text-white mt-0.5">METABOLISM MODULATOR PEN</p>
             )}
-            <p className="text-[10px] text-pharma-400 mt-0.5">DUAL GIP/GLP-1 RECEPTOR AGONIST</p>
+            <p className="text-[10px] text-pharma-400 mt-0.5">{brand.mechanism}</p>
           </div>
-          <span className="text-[10px] font-semibold px-2 py-0.5 rounded border border-accent-600/30 text-accent-400 bg-accent-600/10 shrink-0">
-            FDA APPROVED
-          </span>
+          {product.fda_approved && (
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded border border-accent-600/30 text-accent-400 bg-accent-600/10 shrink-0">
+              FDA APPROVED
+            </span>
+          )}
         </div>
 
         {/* Dosage badge */}
-        <div className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-brand-elysion/15 text-brand-elysion border border-brand-elysion/20 mb-4">
-          {product.volume_ml} PER DOSE
-        </div>
+        {product.volume_ml && (
+          <div className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-brand-elysion/15 text-brand-elysion border border-brand-elysion/20 mb-4">
+            {product.volume_ml} PER DOSE
+          </div>
+        )}
 
         {/* Packaging image */}
         {product.images[0] && (
@@ -183,31 +190,36 @@ export default function ProductCard({ product }: { product: Product }) {
         <p className="text-xs text-pharma-400 mb-1">{product.peptide}</p>
         <div className="flex items-baseline gap-2 mb-1">
           <span className="text-3xl font-black text-white">{product.dosage_mg}mg</span>
-          <span className="text-xs text-pharma-400">({product.per_dose_mg}mg × {product.doses_per_pen} doses)</span>
+          <span className="text-xs text-pharma-400">{product.doses_per_pen ? `(${product.per_dose_mg}mg × ${product.doses_per_pen} doses)` : 'per dose'}</span>
         </div>
-        <p className="text-[10px] font-medium uppercase text-pharma-300 mb-5">{product.doses_per_pen} DOSES</p>
+        <p className="text-[10px] font-medium uppercase text-pharma-300 mb-5">{product.doses_per_pen ? `${product.doses_per_pen} DOSES` : 'RX ONLY'}</p>
 
-        {/* Icon row */}
-        <div className="elysion-icon-row mb-5">
-          {ELYSION_ICONS.map(({ icon: Icon, label }) => (
-            <div key={label} className="elysion-icon-item">
-              <Icon />
-              <span>{label}</span>
+        {/* These claims are not confirmed for SEMARYX, so it does not show them */}
+        {!isSemaryx && (
+          <>
+            {/* Icon row */}
+            <div className="elysion-icon-row mb-5">
+              {ELYSION_ICONS.map(({ icon: Icon, label }) => (
+                <div key={label} className="elysion-icon-item">
+                  <Icon />
+                  <span>{label}</span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
 
-        {/* Feature boxes */}
-        <div className="grid grid-cols-2 gap-2 mb-5">
-          <div className="elysion-feature-box">
-            <h4>Easy to Use</h4>
-            <p>300 clicks dose adjustment. 60 clicks per dose. Needle & alcohol swab included.</p>
-          </div>
-          <div className="elysion-feature-box">
-            <h4>Purity Certified</h4>
-            <p>COA certificate & endotoxin laboratory certified. Safe for use.</p>
-          </div>
-        </div>
+            {/* Feature boxes */}
+            <div className="grid grid-cols-2 gap-2 mb-5">
+              <div className="elysion-feature-box">
+                <h4>Easy to Use</h4>
+                <p>300 clicks dose adjustment. 60 clicks per dose. Needle & alcohol swab included.</p>
+              </div>
+              <div className="elysion-feature-box">
+                <h4>Purity Certified</h4>
+                <p>COA certificate & endotoxin laboratory certified. Safe for use.</p>
+              </div>
+            </div>
+          </>
+        )}
 
         {/* Price + Actions */}
         <div className="flex items-end justify-between">

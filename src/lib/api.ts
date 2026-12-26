@@ -633,11 +633,10 @@ export async function adminDeleteProduct(id: string): Promise<boolean> {
 
 function generateSlug(p: Partial<Product>): string {
   const brand = p.brand || 'atheryx'
-  const brandShort = brand === 'atheryx' ? 'atheryx' : 'elysion'
   const peptide = (p.peptide || 'peptide').toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
   const dosage = p.dosage_mg ? `${p.dosage_mg}mg` : 'x'
   const isEzipen = p.is_ezipen ? '-ezipen' : ''
-  return `${brandShort}-${peptide}${isEzipen}-${dosage}`
+  return `${brand}-${peptide}${isEzipen}-${dosage}`
     .replace(/--+/g, '-')
     .replace(/^-|-$/g, '')
 }

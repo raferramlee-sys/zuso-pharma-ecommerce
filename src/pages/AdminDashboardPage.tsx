@@ -1,3 +1,4 @@
+import { getBrand } from '../lib/brands'
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSellerBySession, logoutSeller } from '../lib/auth'
@@ -559,12 +560,10 @@ export default function AdminDashboardPage() {
                           <td className="px-4 py-3">
                             <span
                               className={`inline-block text-xs font-bold tracking-wider uppercase px-2 py-0.5 rounded ${
-                                p.brand === 'atheryx'
-                                  ? 'text-purple-300 bg-purple-500/15'
-                                  : 'text-blue-300 bg-blue-500/15'
+                                getBrand(p.brand).badgeClass
                               }`}
                             >
-                              {p.brand === 'atheryx' ? 'ATHERYX' : 'ELYSION'}
+                              {getBrand(p.brand).label}
                             </span>
                           </td>
                           <td className="px-4 py-3 text-white text-sm">
@@ -677,7 +676,7 @@ export default function AdminDashboardPage() {
                     {bulkOrders.map((bo) => {
                       const items = (bo.items || []) as BulkOrderItem[]
                       const itemSummary = items
-                        .map((i) => `${i.brand === 'atheryx' ? 'ATH' : 'ELY'} ${i.dosage_mg}mg ×${i.quantity}`)
+                        .map((i) => `${getBrand(i.brand).short} ${i.dosage_mg}mg ×${i.quantity}`)
                         .join(', ')
 
                       return (

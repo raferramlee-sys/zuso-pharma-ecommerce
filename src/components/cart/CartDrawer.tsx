@@ -1,3 +1,4 @@
+import { getBrand } from '../../lib/brands'
 import { Link } from 'react-router-dom'
 import { useCart } from '../../hooks/useCart'
 import { useSellerDiscount, getSellerPrice } from '../../hooks/useSellerDiscount'
@@ -48,11 +49,7 @@ export default function CartDrawer() {
                   <div key={item.productId} className="flex gap-4 p-3 rounded-card bg-pharma-850 border border-pharma-700/50">
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-white truncate">
-                        {item.brand === 'atheryx' ? (
-                          <span className="text-brand-atheryx">ATHERYX™</span>
-                        ) : (
-                          <span className="text-brand-elysion">ELYSION™</span>
-                        )}{' '}
+                        <span className={getBrand(item.brand).textClass}>{getBrand(item.brand).label}™</span>{' '}
                         {item.dosage_mg}mg
                       </p>
                       <p className="text-xs text-pharma-400 mt-0.5">{item.peptide}</p>

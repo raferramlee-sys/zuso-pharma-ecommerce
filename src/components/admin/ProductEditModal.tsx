@@ -1,3 +1,4 @@
+import { BRANDS, BRAND_KEYS, type BrandKey } from '../../lib/brands'
 import { useState, useEffect } from 'react'
 import type { Product } from '../../types'
 
@@ -7,8 +8,6 @@ interface ProductEditModalProps {
   onSave: (data: Partial<Product>) => Promise<void>
   onClose: () => void
 }
-
-const BRANDS = ['atheryx', 'elysion'] as const
 
 export default function ProductEditModal({ mode, product, onSave, onClose }: ProductEditModalProps) {
   const [saving, setSaving] = useState(false)
@@ -54,7 +53,7 @@ export default function ProductEditModal({ mode, product, onSave, onClose }: Pro
     setSaving(true)
     try {
       const data: Partial<Product> = {
-        brand: form.brand as 'atheryx' | 'elysion',
+        brand: form.brand as BrandKey,
         name: form.name,
         peptide: form.peptide,
         dosage_mg: Number(form.dosage_mg),
@@ -146,9 +145,9 @@ export default function ProductEditModal({ mode, product, onSave, onClose }: Pro
                 onChange={e => update('brand', e.target.value)}
                 className={inputClass}
               >
-                {BRANDS.map(b => (
+                {BRAND_KEYS.map(b => (
                   <option key={b} value={b}>
-                    {b === 'atheryx' ? 'ATHERYX™' : 'ELYSION™'}
+                    {BRANDS[b].label}™
                   </option>
                 ))}
               </select>

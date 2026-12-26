@@ -1,3 +1,4 @@
+import { getBrand } from '../lib/brands'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../hooks/useCart'
 import { useSellerDiscount, getSellerPrice, isSellerDiscountEligible } from '../hooks/useSellerDiscount'
@@ -47,17 +48,19 @@ export default function CartPage() {
           <div key={item.productId} className="flex gap-4 p-4 rounded-card bg-pharma-850/50 border border-pharma-700/50">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
-                <span className={`text-xs font-bold tracking-widest uppercase ${item.brand === 'atheryx' ? 'text-brand-atheryx' : 'text-brand-elysion'}`}>
-                  {item.brand === 'atheryx' ? 'ATHERYX™' : 'ELYSION™'}
+                <span className={`text-xs font-bold tracking-widest uppercase ${getBrand(item.brand).textClass}`}>
+                  {getBrand(item.brand).label}™
                 </span>
-                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded border border-accent-600/20 text-accent-400 bg-accent-600/5">
-                  FDA
-                </span>
+                {item.fda_approved !== false && (
+                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded border border-accent-600/20 text-accent-400 bg-accent-600/5">
+                    FDA
+                  </span>
+                )}
               </div>
               <Link to={`/product/${item.slug}`} className="text-sm font-medium text-white hover:text-accent-400 transition-colors">
                 {item.peptide} — {item.dosage_mg}mg
               </Link>
-              <p className="text-xs text-pharma-400 mt-0.5">Multi-dose Pen · Sterile A</p>
+              <p className="text-xs text-pharma-400 mt-0.5">{item.brand === 'semaryx' ? 'Ezipen · Rx Only' : 'Multi-dose Pen · Sterile A'}</p>
             </div>
 
             <div className="flex items-center gap-4">
